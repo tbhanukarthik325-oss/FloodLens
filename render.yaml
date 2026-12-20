@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: floodlens
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLOODLENS_DATA_DIR
+        value: /app/data
+    disk:
+      name: floodlens-data
+      mountPath: /app/data
+      sizeGB: 1

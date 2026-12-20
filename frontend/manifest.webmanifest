@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "FloodLens Telangana",
+  "short_name": "FloodLens",
+  "description": "Year-round district weather, community reports and configurable rain and heat alerts.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8f5",
+  "theme_color": "#102a34",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

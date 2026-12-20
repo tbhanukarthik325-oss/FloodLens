@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102a34" />
+    <meta name="description" content="FloodLens year-round weather and flood screening across all 33 Telangana districts." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>FloodLens · Telangana</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/assets/styles.css?v=telangana-widgets-2026-03" />
+    <link rel="stylesheet" href="/assets/immersive.css?v=telangana-widgets-2026-03" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="FloodLens home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-copy"><strong>FloodLens</strong><small>HYDROLOGY / FIELD SYSTEM</small></span>
+        </a>
+        <div class="city-pill"><span class="city-dot"></span><span><b>Telangana</b><small>33 districts · India</small></span><span class="chevron" aria-hidden="true">⌄</span></div>
+        <div class="top-actions">
+          <span class="system-status" id="systemStatus"><i></i><span>Connecting</span></span>
+          <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh dashboard" title="Refresh data">↻</button>
+          <button class="install-button" id="installButton" type="button" hidden>Install app</button>
+          <div class="avatar" aria-label="FloodLens demo workspace">FL</div>
+        </div>
+      </header>
+
+      <nav class="view-tabs" aria-label="FloodLens views">
+        <button class="view-tab active" type="button" data-view="monitor"><span class="tab-icon">◉</span>Risk monitor</button>
+        <button class="view-tab" type="button" data-view="resident"><span class="tab-icon">⌂</span>Resident</button>
+        <button class="view-tab" type="button" data-view="planning"><span class="tab-icon">▥</span>Municipal</button>
+        <button class="view-tab account-tab" type="button" data-view="account"><span class="tab-icon">◎</span><span id="accountTabLabel">Account</span></button>
+        <span class="tab-spacer"></span>
+        <span class="workspace-label"><span class="workspace-dot"></span> SIGNAL FIELD <b>01</b></span>
+      </nav>
+
+      <main id="top" class="page-content">
+        <aside class="weather-alert-toast" id="weatherAlertToast" hidden role="status" aria-live="polite">
+          <span class="alert-toast-icon">!</span><span class="alert-toast-copy"><small>FLOODLENS WEATHER ALERT</small><b id="weatherAlertTitle"></b><span id="weatherAlertDetail"></span></span>
+          <button class="alert-toast-open" type="button" data-goto="account">Details</button>
+          <button class="alert-toast-close" type="button" id="dismissWeatherAlert" aria-label="Dismiss alert">×</button>
+        </aside>
+        <section class="view-panel active" id="monitorView" aria-labelledby="monitorTitle">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> TELANGANA · YEAR-ROUND WEATHER FIELD</div>
+              <h1 id="monitorTitle">Every season leaves <em>a signal.</em></h1>
+              <p>Read rain, heat, hot-dry winds, gusts and cool nights across every district.</p>
+            </div>
+            <div class="updated-pill"><span class="pulse"></span><span><small>LAST REFRESHED</small><b id="updatedAt">Loading…</b></span></div>
+          </div>
+
+          <div class="season-ribbon"><span class="season-icon" aria-hidden="true">◒</span><span class="season-copy"><small>SEASONAL FIELD</small><b id="seasonLabel">Loading season…</b></span><span class="season-detail" id="seasonDetail">Weather indicators across 33 districts</span><span class="season-count"><b id="districtCount">33</b><small>districts</small></span></div>
+
+          <section class="utility-widgets" aria-label="Live weather and local time">
+            <article class="utility-widget weather-widget" aria-labelledby="weatherWidgetHeading">
+              <div class="utility-widget-heading">
+                <span class="widget-symbol weather-symbol" aria-hidden="true">☼</span>
+                <div class="widget-heading-copy"><span class="widget-kicker">LIVE WEATHER · TELANGANA</span><h2 id="weatherWidgetHeading">Current conditions</h2></div>
+                <span class="widget-connection" id="weatherWidgetStatus"><i></i>Loading</span>
+              </div>
+              <div class="weather-widget-content">
+                <div class="weather-primary"><div><strong id="weatherWidgetTemp">—</strong><span>°C</span></div><small>mean air temperature<br>across 33 district nodes</small></div>
+                <div class="weather-details" aria-label="Additional weather readings">
+                  <div><small>FEELS-LIKE HIGH</small><b id="weatherWidgetFeelsLike">—°</b></div>
+                  <div><small>PEAK RAIN NOW</small><b id="weatherWidgetRain">— mm</b></div>
+                  <div><small>MEAN HUMIDITY</small><b id="weatherWidgetHumidity">—%</b></div>
+                  <div><small>MAX WIND GUST</small><b id="weatherWidgetWind">— km/h</b></div>
+                </div>
+              </div>
+              <p class="widget-note" id="weatherWidgetNote">District weather-model readings update with the dashboard.</p>
+            </article>
+            <article class="utility-widget clock-widget" aria-labelledby="clockWidgetHeading">
+              <div class="utility-widget-heading">
+                <span class="widget-symbol clock-symbol" aria-hidden="true">◷</span>
+                <div class="widget-heading-copy"><span class="widget-kicker">TELANGANA · LOCAL TIME</span><h2 id="clockWidgetHeading">Field clock</h2></div>
+                <span class="clock-timezone">IST</span>
+              </div>
+              <time class="clock-display" id="telanganaClock" datetime="">--:--:--</time>
+              <time class="clock-date" id="telanganaDate" datetime="">Loading date…</time>
+              <div class="clock-zone-foot"><i></i> Indian Standard Time <span>UTC+05:30</span></div>
+            </article>
+          </section>
+
+          <div class="metric-grid" aria-label="Telangana weather overview">
+            <article class="metric-card metric-rain">
+              <div class="metric-top"><span class="metric-label">PEAK DISTRICT RAIN · NOW</span><span class="metric-icon rain-icon">≋</span></div>
+              <div class="metric-value" id="rainNow">—<small> mm</small></div>
+              <div class="metric-foot"><span id="rainSource">Waiting for weather feed</span><span class="metric-arrow">↗</span></div>
+            </article>
+            <article class="metric-card metric-forecast">
+              <div class="metric-top"><span class="metric-label">HOTTEST FEELS-LIKE</span><span class="metric-icon forecast-icon">☼</span></div>
+              <div class="metric-value" id="heatNow">—<small> °C</small></div>
+              <div class="metric-foot"><span>Maximum across district nodes</span><span class="metric-arrow">↗</span></div>
+            </article>
+            <article class="metric-card metric-alert">
+              <div class="metric-top"><span class="metric-label">STRONGEST WIND GUST</span><span class="metric-icon alert-icon">↗</span></div>
+              <div class="metric-value" id="windGust">—<small> km/h</small></div>
+              <div class="metric-foot"><span>Maximum modeled district gust</span><span class="metric-arrow">↗</span></div>
+            </article>
+            <article class="metric-card metric-reports">
+              <div class="metric-top"><span class="metric-label">NEXT 6H · PEAK RAIN</span><span class="metric-icon report-icon">◷</span></div>
+              <div class="metric-value" id="rainForecast">—<small> mm</small></div>
+              <div class="metric-foot"><span id="forecastSource">Across district forecasts</span><span class="metric-arrow">↗</span></div>
+            </article>
+          </div>
+
+          <div class="main-grid">
+            <section class="card map-card" aria-labelledby="mapTitle">
+              <div class="card-heading map-heading">
+                <div><div class="section-kicker">DISTRICT WEATHER FIELD <span class="section-code">/ 33 NODES</span></div><h2 id="mapTitle">Telangana’s live weather field</h2></div>
+                <div class="map-tools"><span class="map-tag"><i></i>Signal nodes</span><button class="small-icon-button" id="mapReset" type="button" aria-label="Reset map view" title="Reset selection">⌖</button></div>
+              </div>
+              <div class="signal-switcher" role="group" aria-label="Map weather signal">
+                <button class="signal-choice active" type="button" data-layer="flood" aria-pressed="true">Water</button>
+                <button class="signal-choice" type="button" data-layer="heat" aria-pressed="false">Heat</button>
+                <button class="signal-choice" type="button" data-layer="hotwind" aria-pressed="false">Hot-dry wind</button>
+                <button class="signal-choice" type="button" data-layer="wind" aria-pressed="false">Gusts</button>
+                <button class="signal-choice" type="button" data-layer="cold" aria-pressed="false">Cool nights</button>
+              </div>
+              <div class="map-wrap">
+                <div id="telanganaMap" role="application" aria-label="Interactive OpenStreetMap map of Telangana with district weather nodes"></div>
+                <div class="map-fallback" id="mapFallback" hidden>Map tiles need an internet connection. The district list and weather indicators still work below.</div>
+                <div class="map-legend"><span class="legend-title">SIGNAL</span><span><i class="legend-dot low"></i>Low</span><span><i class="legend-dot elevated"></i>Elevated</span><span><i class="legend-dot high"></i>High</span><span><i class="legend-dot severe"></i>Severe</span></div>
+              </div>
+              <div class="map-caption"><span><b class="caption-pin">⌖</b><span id="selectionCaption">Select a district node to inspect its current signal</span></span><span class="source-label">APPROX. DISTRICT HQ WEATHER NODES</span></div>
+            </section>
+
+            <aside class="card risk-card" aria-labelledby="riskTitle">
+              <div class="card-heading">
+                <div><div class="section-kicker"><span id="signalKicker">WATER SCREEN</span> <span class="section-code">/ 33 DISTRICTS</span></div><h2 id="riskTitle">Districts to inspect</h2></div>
+                <span class="data-chip"><i></i> PROTOTYPE</span>
+              </div>
+              <p class="card-subtitle" id="signalSubtitle">A relative flood-screen index combines illustrative susceptibility inputs with local modeled rain.</p>
+              <div class="risk-list" id="riskList" aria-live="polite"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+              <button class="text-link" type="button" data-goto="planning">Open municipal dashboard <span>↗</span></button>
+              <div class="model-note"><span class="note-symbol">i</span><span>Scores are for demonstration only and are not flood warnings.</span></div>
+            </aside>
+          </div>
+
+          <div class="lower-grid">
+            <section class="card reports-card" aria-labelledby="reportsTitle">
+              <div class="card-heading">
+                <div><div class="section-kicker">FROM THE COMMUNITY</div><h2 id="reportsTitle">Recent reports</h2></div>
+                <button class="outline-button" type="button" data-goto="resident">+ Add report</button>
+              </div>
+              <div id="reportList" class="report-list"><div class="empty-state">Loading reports…</div></div>
+            </section>
+            <section class="card forecast-card" aria-labelledby="forecastTitle">
+              <div class="card-heading">
+                <div><div class="section-kicker">WEATHER SIGNAL</div><h2 id="forecastTitle">Rainfall outlook</h2></div>
+                <span class="forecast-window" id="forecastWindow">NEXT 24 HOURS</span>
+              </div>
+              <p class="card-subtitle" id="weatherStatus">Waiting for weather feed…</p>
+              <div class="rain-chart" id="rainChart" aria-label="Hourly precipitation forecast"></div>
+              <div class="forecast-foot"><span id="forecastFoot">District weather-model output</span><span>Open-Meteo</span></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel" id="residentView" aria-labelledby="residentTitle" hidden>
+          <div class="page-heading resident-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> COMMUNITY · RESIDENT VIEW</div><h1 id="residentTitle">Help your district respond.</h1><p>Share a local flood or weather issue so response teams can see it in the common queue.</p></div>
+            <div class="resident-badge"><span>⌂</span><div><b>Community reporting</b><small>No account required</small></div></div>
+          </div>
+          <div class="resident-grid">
+            <section class="card form-card" aria-labelledby="formTitle">
+              <div class="card-heading"><div><div class="section-kicker">NEW COMMUNITY REPORT</div><h2 id="formTitle">What are you seeing?</h2></div><span class="form-step">01 <i>/</i> 01</span></div>
+              <form id="reportForm">
+                <div class="form-row">
+                  <label>District <span class="required">*</span><select name="zone_id" id="zoneSelect" required><option value="">Select a district</option></select></label>
+                  <label>Issue type <span class="required">*</span><select name="issue_type" required><option value="Waterlogging">Waterlogging</option><option value="Blocked drain">Blocked drain</option><option value="Rising water">Rising water</option><option value="Extreme heat">Extreme heat</option><option value="Strong winds">Strong winds</option><option value="Cold night concern">Cold night concern</option><option value="Other">Other</option></select></label>
+                </div>
+                <fieldset class="severity-field"><legend>How urgent does it feel? <span class="required">*</span></legend><div class="severity-options"><label class="severity-option"><input type="radio" name="severity" value="Low" required><span><i class="severity-dot low"></i><b>Low</b><small>For monitoring</small></span></label><label class="severity-option"><input type="radio" name="severity" value="Medium"><span><i class="severity-dot medium"></i><b>Medium</b><small>Conditions worsening</small></span></label><label class="severity-option"><input type="radio" name="severity" value="High"><span><i class="severity-dot high"></i><b>High</b><small>Needs quick attention</small></span></label></div></fieldset>
+                <label class="details-label">What is happening? <span class="required">*</span><textarea name="details" rows="4" maxlength="600" minlength="5" placeholder="Add a nearby landmark and a short description. Please do not include personal contact details." required></textarea><span class="field-hint"><span>Keep personal information out of the report.</span><span id="charCount">0 / 600</span></span></label>
+                <div class="form-footer"><span class="privacy-note"><span>♧</span> Shared with the demo city operations queue</span><button class="primary-button" type="submit" id="submitReport">Submit report <span>↗</span></button></div>
+                <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+              </form>
+            </section>
+            <aside class="resident-side">
+              <div class="resident-callout"><div class="callout-icon">✳</div><div class="section-kicker">THANK YOU FOR SHARING</div><h2>Local observations add context.</h2><p>Your report appears in the operations queue with the district and urgency you selected.</p><div class="callout-rule"></div><div class="callout-stat"><span class="callout-stat-icon">⌁</span><span><b id="residentReportCount">0 reports</b><small>shared by this community</small></span></div></div>
+              <div class="safety-card"><div class="safety-icon">i</div><div><b>If someone is in immediate danger</b><p>Contact local emergency services. FloodLens is a prototype and is not monitored as an emergency channel.</p></div></div>
+            </aside>
+          </div>
+          <section class="card resident-recent"><div class="card-heading"><div><div class="section-kicker">COMMUNITY ACTIVITY</div><h2>Recently shared</h2></div><button class="text-link" type="button" data-goto="monitor">Open operations view ↗</button></div><div id="residentReportList" class="report-list"><div class="empty-state">No reports yet.</div></div></section>
+        </section>
+
+        <section class="view-panel" id="planningView" aria-labelledby="planningTitle" hidden>
+          <div class="page-heading planning-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> MUNICIPAL AUTHORITY · RESPONSE PLANNING</div><h1 id="planningTitle">Coordinate the municipal response.</h1><p>Review community reports, compare district screening, and explore a transparent rainfall scenario.</p></div>
+            <span class="planning-badge">MUNICIPAL DESK <b>↗</b></span>
+          </div>
+          <section class="card municipal-queue-card" aria-labelledby="queueTitle">
+            <div class="card-heading"><div><div class="section-kicker">COMMUNITY RESPONSE QUEUE</div><h2 id="queueTitle">Report triage</h2></div><span class="queue-live"><i></i> SHARED WITH OPERATIONS</span></div>
+            <div id="municipalQueueMetrics" class="queue-metrics"></div>
+            <div id="municipalQueue" class="municipal-queue"><div class="empty-state">Reports will appear here when residents submit them.</div></div>
+          </section>
+          <section class="card simulation-card" aria-labelledby="simulationTitle">
+            <div class="simulation-copy"><div class="section-kicker">WHAT-IF SCENARIO</div><h2 id="simulationTitle">Explore a rainfall scenario</h2><p>Adjust rainfall intensity to see how flood-screen scores move across the 33 districts.</p><div class="scenario-notice"><span>i</span> This is a demonstration scenario, not a forecast or warning.</div></div>
+            <div class="simulation-control"><div class="simulation-value"><span>Scenario rainfall</span><b><span id="rainfallValue">20</span> <small>mm / hour</small></b></div><input id="rainfallSlider" type="range" min="0" max="50" value="20" aria-label="Scenario rainfall in millimeters per hour"><div class="range-labels"><span>0 mm/h · dry</span><span>50 mm/h · intense</span></div><div class="scenario-result"><span><i class="scenario-dot"></i><b id="scenarioHighCount">—</b> areas high or severe</span><span id="scenarioStatus">Scenario loaded</span></div></div>
+          </section>
+          <div class="planning-summary" id="planningSummary"></div>
+          <section class="card planning-table-card"><div class="card-heading"><div><div class="section-kicker">DISTRICT COMPARISON · 33 AREAS</div><h2>Flood-screen score breakdown</h2></div><span class="score-tag">0–100 RELATIVE SCORE</span></div><div class="table-scroll"><table class="planning-table"><thead><tr><th>District</th><th>Screening level</th><th>Score</th><th>Vulnerability input</th><th>Drainage stress input</th></tr></thead><tbody id="planningTable"><tr><td colspan="5" class="empty-state">Loading districts…</td></tr></tbody></table></div><p class="table-note">Weather comes from model grid points near district headquarters. Susceptibility and drainage factors are illustrative placeholders, not official district risk data.</p></section>
+          <section class="formula-card"><div class="formula-head"><span class="formula-icon">ƒx</span><div><div class="section-kicker">TRANSPARENT FORMULA</div><h2>How the prototype score works</h2></div></div><div class="formula-equation"><span>12</span><b>+</b><span>vulnerability × 38</span><b>+</b><span>drainage stress × 24</span><b>+</b><span>rainfall mm/h × 1.25</span></div><div class="formula-bands"><span><i class="legend-dot low"></i> 0–34 Low</span><span><i class="legend-dot elevated"></i> 35–54 Elevated</span><span><i class="legend-dot high"></i> 55–74 High</span><span><i class="legend-dot severe"></i> 75–100 Severe</span></div></section>
+        </section>
+
+        <section class="view-panel account-view" id="accountView" aria-labelledby="accountTitle" hidden>
+          <div class="page-heading account-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> PERSONAL WEATHER DESK · TELANGANA</div><h1 id="accountTitle">Alerts for <em>your district.</em></h1><p>Sign in, choose a district, and set your rain and heat alert lines.</p></div>
+            <span class="planning-badge">MY WEATHER <b>↗</b></span>
+          </div>
+          <div class="account-layout">
+            <section class="card auth-panel" id="authPanel" aria-labelledby="authTitle">
+              <div class="account-mode-switch" role="group" aria-label="Account action">
+                <button class="account-mode active" id="loginModeButton" type="button" data-auth-mode="login" aria-pressed="true">Sign in</button>
+                <button class="account-mode" id="registerModeButton" type="button" data-auth-mode="register" aria-pressed="false">Create account</button>
+              </div>
+              <form id="loginForm" class="account-form">
+                <div class="section-kicker">WELCOME BACK</div><h2 id="authTitle">Sign in to FloodLens</h2>
+                <label>Email address<input type="email" name="email" autocomplete="username" maxlength="254" required placeholder="you@example.com"></label>
+                <label>Password<input type="password" name="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="At least 8 characters"></label>
+                <button class="primary-button" type="submit" id="loginButton">Sign in <span>↗</span></button>
+                <div class="form-feedback" id="loginFeedback" role="status" aria-live="polite"></div>
+              </form>
+              <form id="registerForm" class="account-form" hidden>
+                <div class="section-kicker">JOIN YOUR DISTRICT</div><h2>Create your account</h2>
+                <label>Display name<input type="text" name="display_name" autocomplete="name" maxlength="80" required placeholder="How should we address you?"></label>
+                <label>Email address<input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></label>
+                <label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters"></label>
+                <label>Your district<select name="zone_id" id="registerDistrict" required><option value="">Choose a district</option></select></label>
+                <button class="primary-button" type="submit" id="registerButton">Create account <span>↗</span></button>
+                <div class="form-feedback" id="registerFeedback" role="status" aria-live="polite"></div>
+              </form>
+              <p class="account-note">Your prototype account is stored in this FloodLens database. Email is not verified; use a password you do not use elsewhere.</p>
+            </section>
+
+            <section class="card account-dashboard" id="accountDashboard" aria-labelledby="accountSettingsTitle" hidden>
+              <div class="account-profile"><span class="account-avatar" id="accountInitials">FL</span><span><small>SIGNED IN AS</small><b id="accountName">FloodLens member</b><em id="accountEmail"></em></span><button class="outline-button" id="logoutButton" type="button">Sign out</button></div>
+              <form id="alertPreferencesForm" class="alert-preferences-form">
+                <div class="card-heading"><div><div class="section-kicker">PERSONAL ALERT SETTINGS</div><h2 id="accountSettingsTitle">Choose what reaches you</h2></div><span class="data-chip"><i></i> MODEL SIGNALS</span></div>
+                <label class="district-setting">Monitor district<select id="alertDistrict" name="zone_id" required></select></label>
+                <div class="alert-preference-grid">
+                  <label class="alert-preference"><span><b>Heavy rain</b><small>Next 6 hour district total</small></span><input type="checkbox" id="rainAlertsEnabled" name="rain_enabled" checked></label>
+                  <label class="threshold-setting">Rain alert line<input type="number" id="rainThreshold" name="rain_threshold_mm_6h" min="5" max="100" step="5" value="25"><small>mm in 6 hours</small></label>
+                  <label class="alert-preference"><span><b>High heat</b><small>Modeled feels-like temperature</small></span><input type="checkbox" id="heatAlertsEnabled" name="heat_enabled" checked></label>
+                  <label class="threshold-setting">Heat alert line<input type="number" id="heatThreshold" name="heat_threshold_c" min="30" max="50" step="1" value="40"><small>°C feels like</small></label>
+                </div>
+                <div class="account-actions"><button class="primary-button" type="submit" id="savePreferencesButton">Save alert settings <span>↗</span></button><button class="outline-button" type="button" id="enableNotifications">Enable browser notifications</button></div>
+                <div class="form-feedback" id="preferencesFeedback" role="status" aria-live="polite"></div>
+                <p class="notification-note" id="notificationStatus">Browser notifications work while FloodLens is open. HTTPS is required on phones and deployed sites.</p>
+              </form>
+              <div class="account-alert-feed"><div class="section-kicker">CURRENT DISTRICT MATCHES</div><div id="activeAlerts" class="active-alert-list"><div class="empty-state">No alert conditions currently match your settings.</div></div><p class="threshold-note">Rain and heat lines are user-set model thresholds. They are not official warnings.</p></div>
+            </section>
+          </div>
+        </section>
+
+        <footer class="app-footer"><span><b>FloodLens</b> · Telangana-wide prototype</span><span>Weather model indicators and screening scores are not official alerts or emergency guidance.</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Report a map issue ↗</a><a href="/docs" target="_blank" rel="noreferrer">API docs ↗</a></footer>
+      </main>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/assets/app.js?v=telangana-widgets-2026-03" defer></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  floodlens:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      FLOODLENS_DATA_DIR: /app/data
+    volumes:
+      - floodlens-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  floodlens-data:
