@@ -4,11 +4,11 @@ FloodLens is an early prototype. The interface separates live provider data from
 
 ## Weather
 
-The backend requests current conditions and six hourly precipitation estimates from Open-Meteo for Hyderabad city center. Responses are cached for ten minutes. A network timeout or provider error results in an explicit offline state; it does not create synthetic live observations.
+The backend requests current conditions and 24 hourly steps from Open-Meteo for reference points at all 33 Telangana district headquarters. Responses are cached for ten minutes. A network timeout or provider error results in an explicit offline state; it does not create synthetic live observations.
 
 ## Geography
 
-Neighborhood points are approximate reference coordinates. They are rendered using a simple latitude/longitude projection on a schematic canvas. These points are useful for demonstrating map interaction but are not municipal ward polygons, drainage catchments, or surveyed assets.
+District points are approximate headquarters reference coordinates. They appear on a Leaflet and OpenStreetMap basemap but are not official district polygons, drainage catchments, or surveyed assets.
 
 ## Screening score
 
@@ -22,4 +22,4 @@ The score is capped at 100 and grouped into Low, Elevated, High, or Severe bands
 
 ## Reports
 
-Resident reports are stored in the local SQLite database. They have no identity fields. A production deployment needs authentication, abuse controls, a privacy policy, backups, and an operational workflow before the report queue is exposed to the public.
+Reports and member accounts use local SQLite unless `DATABASE_URL` points to PostgreSQL. Reports have no identity fields, but anyone can submit text, so do not include contact details. The municipal triage route is prototype functionality and should not be treated as a secured authority workflow.

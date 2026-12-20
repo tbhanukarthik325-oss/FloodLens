@@ -10,7 +10,7 @@ FloodLens is a responsive, Telangana-wide weather and flood-screening prototype.
 - **Resident view:** report waterlogging, blocked drains, rising water, extreme heat, strong winds or cold-night concerns against a district.
 - **Municipal view:** triage reports and compare the transparent district flood-screen scores.
 - **Member accounts:** register or sign in, choose a district, set heavy-rain and feels-like heat thresholds, and enable browser notifications.
-- **Shared backend:** FastAPI JSON API, bulk multi-location weather request and SQLite report storage.
+- **Shared backend:** FastAPI JSON API, bulk multi-location weather request, and SQLite locally or PostgreSQL when `DATABASE_URL` is set.
 - **Mobile-ready installable shell:** responsive layout and a service worker for the application shell.
 - **Portable run options:** Python or Docker, with local-network access from another phone or laptop.
 
@@ -60,16 +60,16 @@ Open <http://localhost:8000>. SQLite reports are stored in the persistent `data/
 
 Start FloodLens using `--host 0.0.0.0 --port 8000`, find the host computer's local IPv4 address (`ipconfig` on Windows, `ip addr` on Linux, or Network Settings on macOS), then open `http://<computer-ip>:8000` on the other device. Both devices need to be on the same Wi-Fi. The host firewall may need to allow Python or Docker on private networks.
 
-To use FloodLens outside your local network, deploy the Docker image to a host with HTTPS and persistent storage. The service reads its port from `PORT` and SQLite storage from `/app/data` when configured. This repository does not publish a public instance by itself.
+To use FloodLens outside your local network, deploy it to a host with HTTPS. The service reads its port from `PORT`; local runs use SQLite under `data/`, and hosted runs use PostgreSQL when `DATABASE_URL` is set.
 
-### Create a public hosted link with Render
+### Create a public hosted link with Render and Neon
 
-1. Push this project to a GitHub repository.
-2. In Render, create a new **Blueprint** and connect that repository. Render reads `render.yaml` and builds the Dockerfile.
-3. Confirm the service and persistent disk. Render requires a paid web service for persistent disks.
+1. Create a Neon PostgreSQL project on its free plan, preferably in a Singapore region. Copy its connection string and keep it private.
+2. In Render, create a new **Blueprint** and connect this GitHub repository. Render reads `render.yaml` and builds the Dockerfile as a free web service.
+3. Add the Neon connection string as the Render service's `DATABASE_URL` environment variable. The service requires this setting and will not fall back to disposable SQLite storage.
 4. Open the generated HTTPS URL on a phone or laptop.
 
-The Blueprint uses a Singapore region. Change `render.yaml` if another supported region is better for your deployment.
+The Blueprint uses Singapore. Render's free web services go to sleep after 15 minutes without traffic and can take about a minute to wake. Neon free projects currently include 1 GB of PostgreSQL storage; usage limits apply. See [Render free service limits](https://render.com/docs/free) and [Neon plan limits](https://neon.com/docs/introduction/plans).
 
 ## Data and model notes
 
@@ -78,9 +78,9 @@ The Blueprint uses a Singapore region. Change `render.yaml` if another supported
 - Map nodes mark approximate district-headquarters locations. They are not district polygons or administrative boundary data. Basemap roads, place names and mapped features are real map data.
 - The heat, hot-dry wind, gust and cool-night bands are simple prototype indicators. The hot-dry wind signal combines modeled apparent temperature, wind speed and humidity; it does not verify a local named wind event.
 - Account passwords are stored as salted PBKDF2 hashes. Session cookies are HTTP-only and same-site. Browser alerts check the selected district when the app refreshes, about every five minutes; the page must be open. Browser notifications need permission and HTTPS on phones or deployed sites (localhost is also supported). This prototype does not include a remote push service, so it cannot send alerts after the app is closed.
-- Rain and heat alert lines are member-set thresholds over modeled weather. They are not official warnings. Accounts are stored in the app's SQLite database, email is not verified, and the local prototype has no production identity or account-recovery service.
+- Rain and heat alert lines are member-set thresholds over modeled weather. They are not official warnings. Accounts use local SQLite by default and PostgreSQL when `DATABASE_URL` is set. Email is not verified, and the prototype has no account-recovery service.
 - District flood-screen susceptibility and drainage values in `ml/flood_prediction/model.py` are illustrative inputs. The rainfall slider runs a deterministic what-if scenario. These scores are not validated risk estimates, official alerts or dispatch guidance.
-- Reports are stored locally in SQLite. There is no sign-in or production access control, so do not enter personal contact details in a publicly reachable deployment.
+- Reports use local SQLite by default and PostgreSQL when `DATABASE_URL` is set. Resident reporting and municipal triage are prototype routes, not a production authority workflow. Do not include personal contact details in report text or use this app for emergency dispatch.
 
 ## API
 

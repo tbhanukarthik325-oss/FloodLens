@@ -1,14 +1,12 @@
 services:
   - type: web
-    name: floodlens
+    name: floodlens-telangana
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     healthCheckPath: /api/health
     envVars:
-      - key: FLOODLENS_DATA_DIR
-        value: /app/data
-    disk:
-      name: floodlens-data
-      mountPath: /app/data
-      sizeGB: 1
+      - key: FLOODLENS_REQUIRE_PERSISTENT_DATABASE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
